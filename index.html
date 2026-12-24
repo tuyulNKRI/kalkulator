@@ -135,7 +135,7 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
             <div class="subbox">
               <label style="font-weight:600;display:block;margin-bottom:4px">Upload gambar slip gaji (boleh banyak sekaligus)</label>
               <input type="file" id="img" accept="image/png,image/jpeg,image/webp" multiple>
-              <p class="m" style="margin-top:4px">Otomatis dipilah per bulan. Dibaca oleh Claude bila tersedia atau OCR lokal di perangkat Anda. Tutupi NIK, NPWP, dan nomor rekening terlebih dahulu.</p>
+              <p class="m" style="margin-top:4px">Screenshot Slip Gaji Tiap Bulannya dengan jelas Termasuk Bonus,THR,Kompensasi. Kasih Nama Sesuai Dengan Bulan Diterima. CONTOH: Gaji Januari 2026, Lembur Januari 2026, Kompensasi Januari 2026, THR Maret 2026, Bonus Agustus 2026 dst.</p>
               <p id="info2" role="status" class="m" style="white-space:pre-line;margin-top:6px;color:var(--fg)"></p>
               <details id="dt" hidden style="margin-top:6px"><summary class="m" style="cursor:pointer">Lihat teks hasil baca (untuk cek kesalahan)</summary><textarea id="raw" rows="8" readonly style="width:100%;font:12px monospace;background:var(--card);color:var(--fg);margin-top:4px"></textarea></details>
 
@@ -144,7 +144,7 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
               <p class="m" style="margin-top:4px">Kolom: Bulan, Gaji, THR/Bonus, PPh. File dibaca di perangkat Anda, tidak diunggah.</p>
               <p id="info" role="status" class="m" style="margin-top:4px;color:var(--fg)"></p>
               <details style="margin-top:8px">
-                <summary class="m" style="cursor:pointer">Tarik otomatis dari Tanos (Khusus Chrome di PC/Laptop)</summary>
+                <summary class="m" style="cursor:pointer"> <strong>Tarik otomatis dari Tanos (Khusus Chrome di PC/Laptop)</strong> </summary>
                 <div style="margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card)">
                   <p class="warn" style="margin:0 0 8px"><strong>Khusus Browser Chrome / Edge di PC/Laptop.</strong> Untuk pengguna <strong>HP (Android/iOS)</strong>, gunakan fitur <em>Upload gambar slip gaji</em> di atas.</p>
                   <p style="margin:6px 0;display:flex;gap:8px;flex-wrap:wrap">
@@ -159,10 +159,10 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
                     <li>Klik <strong>Buka Tanos (Login &amp; Slip)</strong> di atas dan login seperti biasa. Setelah berhasil masuk, popup <strong>Kalkulator PPh 21</strong> otomatis muncul di pojok kanan bawah layar Tanos.</li>
                     <li>Pilih tahun (mis. <code>2026</code>), klik <strong>Unduh CSV</strong>, lalu unggah file <code>slip_gaji_2026.csv</code> ke kolom <em>Excel/CSV</em> di kalkulator ini.</li>
                   </ol>
-                  <p class="m" style="margin-top:6px">Alternatif tanpa pasang ekstensi (PC): tampilkan <strong>Bookmarks Bar</strong> (<code>Ctrl+Shift+B</code>), <strong>tarik (drag)</strong> tombol <em>Ambil Slip Tanos (CSV)</em> ke Bookmarks Bar, lalu klik bookmark tersebut saat Anda sudah login di tab Tanos:</p>
+                  <p class="m" style="margin-top:6px">Alternatif tanpa pasang ekstensi (PC): Saat Anda sudah <strong>login di tab Tanos</strong> tampilkan <strong>Bookmarks Bar</strong> (<code>Ctrl+Shift+B</code>), <strong>tarik (drag)</strong> tombol <em>Ambil Slip Tanos (CSV)</em> ke Bookmarks Bar.</p>
                   <p style="margin:6px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                     <a id="bmTanos" href="#" class="pill" style="text-decoration:none;background:var(--soft);color:var(--acc);border-color:var(--acc);padding:4px 10px;font-weight:600">Ambil Slip Tanos (CSV)</a>
-                    <button type="button" id="copyBm" style="padding:4px 10px;font-size:.8rem">Salin kode</button>
+                    <!--<button type="button" id="copyBm" style="padding:4px 10px;font-size:.8rem">Salin kode</button>-->
                   </p>
                 </div>
               </details>
@@ -170,7 +170,7 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 
             <div class="r m"><span></span><span>Gaji + tunjangan + premi</span><span>THR / bonus / kompensasi</span><span>PPh dipotong</span></div>
             <div id="rows"></div>
-            <p style="margin-top:10px"><button type="button" id="salin">Salin angka Januari ke semua bulan</button></p>
+            <!--<p style="margin-top:10px"><button type="button" id="salin">Salin angka Januari ke semua bulan</button></p> -->
           </div>
 
           <div id="total" class="subbox" hidden>
