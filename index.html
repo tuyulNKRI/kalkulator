@@ -198,6 +198,9 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
               <label for="zakat">Zakat/sumbangan wajib lewat pemberi kerja, setahun</label>
               <input id="zakat" inputmode="numeric" placeholder="0">
             </div>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px">
+              <input type="checkbox" id="simBpa1"> Simulasi BPA1 (tambah estimasi premi perusahaan JKK/JKM/BPJS Kes ~5,89% gaji pokok)
+            </label>
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
               <input type="checkbox" id="dtp"> Saya penerima PPh 21 Ditanggung Pemerintah (DTP 2026 — PMK 105/2025)
             </label>
@@ -396,15 +399,17 @@ function hitung(){
   }else{
     bruto=num($('tb').value);potong=num($('tp').value);n=+$('tn').value;
   }
-  const iu=num($('iuran').value),z=num($('zakat').value),ptkp=+$('ptkp').value,dtp=$('dtp').checked;
-  let bj=0,neto=0,pkp=0,t=0,tunj=0,brutoTotal=bruto;
+  const iu=num($('iuran').value),z=num($('zakat').value),ptkp=+$('ptkp').value,dtp=$('dtp').checked,simBpa1=$('simBpa1').checked&&!isPensiun;
+  const premiBpa1=simBpa1&&iu>0?Math.round((iu/.03)*.0589):0;
+  const brutoDasar=bruto+premiBpa1;
+  let bj=0,neto=0,pkp=0,t=0,tunj=0,brutoTotal=brutoDasar;
 
   if(gu){
-    const res=grossUpTahunan(bruto,n,iu,z,ptkp,isPensiun);
+    const res=grossUpTahunan(brutoDasar,n,iu,z,ptkp,isPensiun);
     brutoTotal=res.bruto;tunj=res.tunj;bj=res.bj;neto=res.neto;pkp=res.pkp;t=res.t;
   }else{
-    bj=Math.min(bruto*.05,isPensiun?n*200000:n*500000);
-    neto=Math.max(0,bruto-bj-iu-z);
+    bj=Math.min(brutoDasar*.05,isPensiun?n*200000:n*500000);
+    neto=Math.max(0,brutoDasar-bj-iu-z);
     pkp=Math.floor(Math.max(0,neto-ptkp)/1000)*1000;
     t=pajak(pkp);
   }
@@ -416,7 +421,8 @@ function hitung(){
 
   const labelBiaya=isPensiun?`Biaya pensiun (${n} bulan)`:`Biaya jabatan (${n} bulan)`;
   $('out').innerHTML=[
-    ['Penghasilan bruto',bruto],
+    ['Penghasilan bruto (slip)',bruto],
+    ...(premiBpa1?[['Estimasi premi perusahaan (BPA1)',premiBpa1],['Total bruto (Simulasi BPA1)',brutoDasar]]:[]),
     ...(gu?[['Tunjangan pajak (Gross Up)',tunj],['Total bruto setelah Gross Up',brutoTotal]]:[]),
     [labelBiaya,-bj],
     ['Iuran pensiun/JHT/JP',-iu],
