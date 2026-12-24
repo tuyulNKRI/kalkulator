@@ -143,6 +143,14 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
               <input type="file" id="file" accept=".xlsx,.xls,.csv">
               <p class="m" style="margin-top:4px">Kolom: Bulan, Gaji, THR/Bonus, PPh. File dibaca di perangkat Anda, tidak diunggah.</p>
               <p id="info" role="status" class="m" style="margin-top:4px;color:var(--fg)"></p>
+              <details style="margin-top:8px">
+                <summary class="m" style="cursor:pointer">Tarik otomatis dari Tanos (Bookmarklet 1-klik)</summary>
+                <p class="m" style="margin-top:6px">Tarik tombol ini ke <strong>Bookmarks Bar</strong> Chrome, lalu klik saat Anda sudah login di <code>tanos.pelindo.co.id</code>:</p>
+                <p style="margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <a id="bmTanos" href="#" class="pill" style="text-decoration:none;background:var(--acc);color:#fff;border-color:var(--acc);padding:5px 12px;font-weight:600">Ambil Slip Tanos (CSV)</a>
+                  <button type="button" id="copyBm" style="padding:4px 10px;font-size:.8rem">Salin kode</button>
+                </p>
+              </details>
             </div>
 
             <div class="r m"><span></span><span>Gaji + tunjangan + premi</span><span>THR / bonus / kompensasi</span><span>PPh dipotong</span></div>
@@ -429,18 +437,20 @@ function baca(rows){
   const cb=H.findIndex(c=>/bulan|masa/.test(c));
   const cp=H.findIndex(c=>!/tunjangan/.test(c)&&/pph|potongan pajak|pajak dipotong/.test(c));
   const ct=H.findIndex((c,i)=>i!==cp&&/thr|bonus|kompensasi/.test(c));
-  const cgComp=H.map((c,i)=>i!==cp&&i!==ct&&i!==cb&&/gaji|tunjangan/.test(c)&&!/pph|bersih|neto/.test(c)?i:-1).filter(i=>i>=0);
-  const cgBruto=H.map((c,i)=>i!==cp&&i!==ct&&i!==cb&&/bruto/.test(c)&&!/pph|bersih|neto/.test(c)?i:-1).filter(i=>i>=0);
+  const ci=H.findIndex((c,i)=>i!==cp&&i!==ct&&i!==cb&&/iuran|jht|\bjp\b|pensiun/.test(c)&&!/kesehatan|perusahaan/.test(c));
+  const cgComp=H.map((c,i)=>i!==cp&&i!==ct&&i!==cb&&i!==ci&&/gaji|tunjangan/.test(c)&&!/pph|bersih|neto/.test(c)?i:-1).filter(i=>i>=0);
+  const cgBruto=H.map((c,i)=>i!==cp&&i!==ct&&i!==cb&&i!==ci&&/bruto/.test(c)&&!/pph|bersih|neto/.test(c)?i:-1).filter(i=>i>=0);
   const cg=cgComp.length?cgComp:cgBruto;
-  const d=BLN.map(()=>({g:0,t:0,p:0}));let n=0;
+  const d=BLN.map(()=>({g:0,t:0,p:0}));let n=0,iu=0;
   for(const r of rows.slice(h+1)){
     const m=bulanKe(r[cb]??'');if(m<0||m>11)continue;n++;
     for(const i of cg)d[m].g+=angka(r[i]??'');
     if(ct>=0)d[m].t+=angka(r[ct]??'');
     if(cp>=0)d[m].p+=angka(r[cp]??'');
+    if(ci>=0)iu+=angka(r[ci]??'');
   }
   if(!n)throw new Error('Tidak ada baris dengan nama atau nomor bulan.');
-  return{d,n,kolom:[...cg,ct,cp].filter(i=>i>=0).map(i=>rows[h][i])};
+  return{d,n,iu,hasIu:ci>=0,kolom:[...cg,ct,cp,ci].filter(i=>i>=0).map(i=>rows[h][i])};
 }
 
 $('file').addEventListener('change',async e=>{
@@ -449,6 +459,7 @@ $('file').addEventListener('change',async e=>{
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array',raw:true});
     const r=baca(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}));
     r.d.forEach((x,i)=>{for(const k of['g','t','p'])$(k+i).value=x[k]?x[k].toLocaleString('id-ID'):''});
+    if(r.hasIu)$('iuran').value=r.iu?r.iu.toLocaleString('id-ID'):'';
     hitung();simpan();$('info').textContent=`${r.n} baris terbaca. Kolom dipakai: ${r.kolom.join(', ')}. Cek angkanya di bawah.`;
   }catch(x){$('info').textContent='Gagal membaca: '+x.message}
   e.target.value='';
@@ -542,6 +553,9 @@ $('img').addEventListener('change',async e=>{
 
 $('btnPanduan').onclick=()=>$('dlgPanduan').showModal();
 $('btnTutupPanduan').onclick=()=>$('dlgPanduan').close();
+const BM_CODE="javascript:(async()=>{if(!location.hostname.includes('pelindo.co.id'))return alert('Buka dan login ke tanos.pelindo.co.id dulu.');const t=prompt('Ambil slip gaji tahun:',new Date().getFullYear());if(!t)return;const d=document.body.appendChild(document.createElement('div'));d.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99999;background:#1e3a8a;color:#fff;padding:10px 14px;border-radius:8px;font:13px sans-serif';d.textContent='Mengambil daftar slip '+t+'...';try{const B=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];const l=(await fetch('/api/dp/hr/pay-slip/all?start=0&length=200').then(r=>r.json())).data.filter(x=>String(x.pay_date).startsWith(t));if(!l.length)return alert('Tidak ada slip untuk tahun '+t);const R=B.map(b=>({b,g:0,t:0,p:0,i:0}));for(const[idx,s]of l.entries()){d.textContent='Membaca slip '+(idx+1)+'/'+l.length+'...';const h=await fetch('/hr/personal-data/myslip/'+s.id).then(r=>r.text());const doc=new DOMParser().parseFromString(h,'text/html');const m=+s.pay_date.slice(5,7)-1;let bag='';for(const el of doc.querySelectorAll('.entry')){const tx=el.textContent.replace(/\\s+/g,' ').trim();if(/^allowances?$/i.test(tx)){bag='in';continue}if(/^deductions?$/i.test(tx)){bag='out';continue}if(/^(contributions?|others|business trip)$/i.test(tx)){bag='';continue}const p=tx.match(/^(.*?)\\s+IDR\\s+([\\d,]+\\.\\d{2})$/i);if(!p)continue;const k=p[1].toLowerCase(),v=Math.round(parseFloat(p[2].replace(/,/g,'')));if(/^total\\b|net pay/.test(k))continue;if(bag==='in'){if(/pengembalian|kelebihan potong/.test(k))continue;if(/thr|bonus|kompensasi|hari raya/.test(k)||/thr|bonus|kompensasi/i.test(s.period))R[m].t+=v;else R[m].g+=v}else if(bag==='out'){if(/pph|pajak/.test(k))R[m].p+=v;else if(/jht|hari tua|\\bjp\\b|pensiun/.test(k)&&!/kesehatan/.test(k))R[m].i+=v}}}const rows=R.filter(r=>r.g||r.t||r.p||r.i);const csv=['Bulan;Gaji;THR/Bonus;PPh;JHT + JP Karyawan',...rows.map(r=>`${r.b};${r.g};${r.t};${r.p};${r.i}`)].join('\\n');const bl=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8'});if(typeof saveAs==='function')saveAs(bl,'slip_gaji_'+t+'.csv');else{const a=document.body.appendChild(document.createElement('a'));a.href=URL.createObjectURL(bl);a.download='slip_gaji_'+t+'.csv';a.click();a.remove()}d.textContent='Selesai! '+rows.length+' bulan diunduh.';setTimeout(()=>d.remove(),4e3)}catch(e){d.remove();alert('Gagal: '+e.message)}})()";
+$('bmTanos').href=BM_CODE;
+$('copyBm').onclick=async()=>{try{await navigator.clipboard.writeText(BM_CODE);$('copyBm').textContent='Tersalin!';setTimeout(()=>$('copyBm').textContent='Salin kode',2e3)}catch{prompt('Salin kode bookmarklet:',BM_CODE)}};
 document.addEventListener('input',e=>{rapi(e);hitung();simpan()});
 document.addEventListener('change',()=>{hitung();simpan()});
 $('salin').onclick=()=>{for(let i=1;i<12;i++)for(const k of['g','p'])$(k+i).value=$(k+'0').value;hitung();simpan()};
