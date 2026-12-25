@@ -420,6 +420,7 @@ function hitung(){
   $('lblKpiPph').textContent='PPh 21 Setahun';
   $('kpiPph').textContent=fmt(t);
 
+  const thp=Math.max(0,bruto-iu-z-(dtp||gu?0:t));
   const labelBiaya=isPensiun?`Biaya pensiun (${n} bulan)`:`Biaya jabatan (${n} bulan)`;
   $('out').innerHTML=[
     ['Penghasilan bruto (slip)',bruto],
@@ -432,7 +433,8 @@ function hitung(){
     ['PTKP',-ptkp],
     ['Penghasilan kena pajak (PKP)',pkp],
     ['PPh 21 terutang setahun',t],
-    ...(dtp?[]:[['Sudah dipotong',potong]])
+    ...(dtp?[]:[['Sudah dipotong',potong]]),
+    ['Estimasi Take Home Pay bersih setahun',thp]
   ].map(([a,v])=>`<tr><td>${a}</td><td>${v<0?'− ':''}${fmt(Math.abs(v))}</td></tr>`).join('');
 
   const s=Math.round(t-potong);
