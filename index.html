@@ -187,30 +187,30 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
               <select id="tn"></select>
             </div>
           </div>
-
-          <div class="subbox">
-            <h2 style="margin-top:0">Pengurang &amp; Fasilitas</h2>
-            <div class="frow">
-              <label for="iuran">Iuran pensiun + JHT/JP dibayar sendiri, setahun (bukan BPJS Kesehatan)</label>
-              <input id="iuran" inputmode="numeric" placeholder="0">
-            </div>
-            <div class="frow">
-              <label for="zakat">Zakat/sumbangan wajib lewat pemberi kerja, setahun</label>
-              <input id="zakat" inputmode="numeric" placeholder="0">
-            </div>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px">
-              <input type="checkbox" id="simBpa1"> Simulasi BPA1 (tambah estimasi premi perusahaan JKK/JKM/BPJS Kes ~5,89% gaji pokok)
-            </label>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-              <input type="checkbox" id="dtp"> Saya penerima PPh 21 Ditanggung Pemerintah (DTP 2026 — PMK 105/2025)
-            </label>
-            <p class="m" style="margin-top:4px">DTP 2026 berlaku untuk sektor tertentu (alas kaki, tekstil/pakaian jadi, furnitur, kulit, pariwisata) dengan gaji tetap bulan pertama maks Rp10 juta.</p>
-          </div>
         </div>
       </div>
 
       <!-- KOLOM KANAN: HASIL -->
       <div>
+        <div class="subbox" id="boxPengurang" style="margin-top:0;margin-bottom:16px">
+          <h2 style="margin-top:0">Pengurang &amp; Fasilitas</h2>
+          <div class="frow">
+            <label for="iuran">Iuran pensiun + JHT/JP dibayar sendiri, setahun (bukan BPJS Kesehatan)</label>
+            <input id="iuran" inputmode="numeric" placeholder="0">
+          </div>
+          <div class="frow">
+            <label for="zakat">Zakat/sumbangan wajib lewat pemberi kerja, setahun</label>
+            <input id="zakat" inputmode="numeric" placeholder="0">
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:8px">
+            <input type="checkbox" id="simBpa1"> Simulasi BPA1 (tambah estimasi premi perusahaan JKK/JKM/BPJS Kes ~5,89% gaji pokok)
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="dtp"> Saya penerima PPh 21 Ditanggung Pemerintah (DTP 2026 — PMK 105/2025)
+          </label>
+          <p class="m" style="margin-top:4px">DTP 2026 berlaku untuk sektor tertentu (alas kaki, tekstil/pakaian jadi, furnitur, kulit, pariwisata) dengan gaji tetap bulan pertama maks Rp10 juta.</p>
+        </div>
+
         <div class="panel-head">
           <div class="panel-title">PENGHITUNGAN PPh PASAL 21</div>
           <div style="display:flex;gap:8px">
@@ -235,7 +235,7 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
         <table id="out"></table>
         <div id="hasil"></div>
         <p class="m" style="margin-top:12px">Mengacu pada PP 58/2023, PMK 168/2023, dan Buku Cermat Pemotongan PPh 21/26 DJP. Angka resmi tetap mengacu pada bukti potong BPA1/BPA2.
-<strong> Centang Simulasi BPA1 Di Kolom Kiri Bawah Untuk Perhitungan Yang Mendekati Aktual. </strong> </p>
+<strong> Centang Simulasi BPA1 Di Atas Untuk Perhitungan Yang Mendekati Aktual. </strong> </p>
       </div>
     </div>
   </div>
@@ -329,6 +329,7 @@ function hitung(){
   const isBulanan=jenis==='bulanan'||objek==='tidaktetap'||objek==='bukan';
   $('secBulanan').hidden=!isBulanan;
   $('secTahunan').hidden=isBulanan;
+  $('boxPengurang').hidden=isBulanan;
   $('rowSamePeriod').hidden=objek!=='tetap'&&objek!=='pensiun';
   $('boxSamePeriod').hidden=$('rowSamePeriod').hidden||!$('sp1').checked;
 
