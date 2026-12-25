@@ -6,8 +6,8 @@
 <title>Kalkulator Pajak PPh 21 — PP 58/2023 & PMK 168/2023</title>
 <meta name="claude:search" content="Kalkulator pajak PPh 21 Bulanan (TER) dan Tahunan sesuai PP 58/2023 dan PMK 168/2023. Mendukung Gross dan Gross Up, upload gambar slip gaji (OCR), dan Excel/CSV.">
 <style>
-:root{--bg:#f1f4f9;--card:#fff;--fg:#1e293b;--mut:#64748b;--line:#dbe2ea;--acc:#1e3a8a;--gold:#eab308;--gold-fg:#1e293b;--dark:#1e293b;--soft:#f8fafc;--ok:#0f6b4f;--warn:#b45309}
-@media (prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--fg:#e2e8f0;--mut:#94a3b8;--line:#334155;--acc:#60a5fa;--dark:#0f172a;--soft:#162032;--ok:#34d399;--warn:#fbbf24}}
+:root{--bg:#f1f4f9;--card:#fff;--fg:#1e293b;--mut:#64748b;--line:#dbe2ea;--acc:#1e3a8a;--gold:#eab308;--gold-fg:#1e293b;--dark:#1e293b;--soft:#f8fafc;--ok:#0f6b4f;--bad:#dc2626;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--fg:#e2e8f0;--mut:#94a3b8;--line:#334155;--acc:#60a5fa;--dark:#0f172a;--soft:#162032;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,sans-serif}
 header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px}
@@ -45,11 +45,16 @@ button.dark{background:var(--dark);color:#fff;border-color:var(--dark)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px}
 td{padding:6px 0;border-bottom:1px solid var(--line);font-size:.88rem}
 td+td{text-align:right;white-space:nowrap}
-#hasil{margin-top:12px;font-size:1.05rem;font-weight:700;color:var(--ok)}
+.hasil-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
+#hasil{margin:0;font-size:1.05rem;font-weight:700;color:var(--ok)}
+#hasil.ok{color:var(--ok)}
+#hasil.bad{color:var(--bad)}
+#hasil.mut{color:var(--acc)}
 .warn{color:var(--warn);font-size:.82rem;margin-top:6px}
 .pill{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.78rem;color:var(--mut)}
 dialog{max-width:680px;width:92%;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);padding:20px}
 dialog::backdrop{background:rgba(15,23,42,.55)}
+@media print{.no-print,header,dialog{display:none!important}body,.card,.subbox,input,select{background:#fff!important;color:#000!important}.wrap{margin:0;padding:0;max-width:100%}.card{border:none;box-shadow:none;padding:4px}.grid-main{grid-template-columns:1.1fr 1fr;gap:16px}input:not([type=checkbox]):not([type=radio]),select{border:none;padding:2px 0;appearance:none}.r input{border-bottom:1px solid #cbd5e1;border-radius:0;padding:2px 4px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -126,13 +131,13 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 
         <!-- MODE TAHUNAN / MASA PAJAK TERAKHIR -->
         <div id="secTahunan">
-          <div class="tabs">
+          <div class="tabs no-print">
             <label><input type="radio" name="mode" id="mb" checked> Per bulan (Jan–Des)</label>
             <label><input type="radio" name="mode" id="mt"> Total setahun</label>
           </div>
 
           <div id="bulanan">
-            <div class="subbox">
+            <div class="subbox no-print">
               <label style="font-weight:600;display:block;margin-bottom:4px">Upload gambar slip gaji (boleh banyak sekaligus)</label>
               <input type="file" id="img" accept="image/png,image/jpeg,image/webp" multiple>
               <p class="m" style="margin-top:4px">Screenshot Slip Gaji Tiap Bulannya dengan jelas Termasuk Bonus,THR,Kompensasi. Kasih Nama Sesuai Dengan Bulan Diterima. CONTOH: Gaji Januari 2026, Lembur Januari 2026, Kompensasi Januari 2026, THR Maret 2026, Bonus Agustus 2026 dst.</p>
@@ -213,7 +218,7 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 
         <div class="panel-head">
           <div class="panel-title">PENGHITUNGAN PPh PASAL 21</div>
-          <div style="display:flex;gap:8px">
+          <div class="no-print" style="display:flex;gap:8px">
             <button type="button" class="dark" id="btnHitung">Hitung</button>
             <button type="button" class="primary" id="btnPanduan">Panduan</button>
           </div>
@@ -233,7 +238,10 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
         </div>
 
         <table id="out"></table>
-        <div id="hasil"></div>
+        <div class="hasil-row">
+          <div id="hasil"></div>
+          <button type="button" class="dark no-print" id="btnPdf">Download PDF</button>
+        </div>
         <p class="m" style="margin-top:12px">Mengacu pada PP 58/2023, PMK 168/2023, dan Buku Cermat Pemotongan PPh 21/26 DJP. Angka resmi tetap mengacu pada bukti potong BPA1/BPA2.
 <strong> Centang Simulasi BPA1 Di Atas Untuk Perhitungan Yang Mendekati Aktual. </strong> </p>
       </div>
@@ -385,6 +393,7 @@ function hitung(){
     $('kpiTarif').textContent=tarifText;
     $('kpiPph').textContent=fmt(pph);
     $('out').innerHTML=rows.map(([a,v])=>`<tr><td>${a}</td><td>${v<0?'− ':''}${fmt(Math.abs(v))}</td></tr>`).join('');
+    $('hasil').className=!rawBruto?'mut':'ok';
     $('hasil').textContent=!rawBruto?'Isi penghasilan untuk melihat hasil.':`PPh 21 masa ini: ${fmt(pph)}`;
     return;
   }
@@ -446,6 +455,7 @@ function hitung(){
       if(g0>0){if(g0>1e7)dtpWarn=' (Catatan: gaji tetap bulan pertama > Rp10 juta tidak memenuhi syarat DTP PMK 105/2025)';break;}
     }
   }
+  $('hasil').className=!bruto?'mut':dtp?'ok':s>0?'bad':'ok';
   $('hasil').textContent=!bruto
     ?'Isi penghasilan untuk melihat hasil.'
     :dtp?`PPh ${fmt(t)} ditanggung pemerintah.${dtpWarn}`
@@ -580,6 +590,7 @@ $('img').addEventListener('change',async e=>{
 });
 
 $('btnHitung').onclick=()=>{document.querySelectorAll('input[inputmode=numeric]').forEach(el=>rapi({target:el}));hitung();simpan()};
+$('btnPdf').onclick=()=>window.print();
 $('btnPanduan').onclick=()=>$('dlgPanduan').showModal();
 $('btnTutupPanduan').onclick=()=>$('dlgPanduan').close();
 const BM_CODE="javascript:(async()=>{if(!location.hostname.includes('pelindo.co.id'))return alert('Buka dan login ke tanos.pelindo.co.id dulu.');const t=prompt('Ambil slip gaji tahun:',new Date().getFullYear());if(!t)return;const d=document.body.appendChild(document.createElement('div'));d.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99999;background:#1e3a8a;color:#fff;padding:10px 14px;border-radius:8px;font:13px sans-serif';d.textContent='Mengambil daftar slip '+t+'...';try{const B=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];const l=(await fetch('/api/dp/hr/pay-slip/all?start=0&length=200').then(r=>r.json())).data.filter(x=>String(x.pay_date).startsWith(t));if(!l.length)return alert('Tidak ada slip untuk tahun '+t);const R=B.map(b=>({b,g:0,t:0,p:0,i:0}));for(const[idx,s]of l.entries()){d.textContent='Membaca slip '+(idx+1)+'/'+l.length+'...';const h=await fetch('/hr/personal-data/myslip/'+s.id).then(r=>r.text());const doc=new DOMParser().parseFromString(h,'text/html');const m=+s.pay_date.slice(5,7)-1;let bag='';for(const el of doc.querySelectorAll('.entry')){const tx=el.textContent.replace(/\\s+/g,' ').trim();if(/^allowances?$/i.test(tx)){bag='in';continue}if(/^deductions?$/i.test(tx)){bag='out';continue}if(/^(contributions?|others|business trip)$/i.test(tx)){bag='';continue}const p=tx.match(/^(.*?)\\s+IDR\\s+([\\d,]+\\.\\d{2})$/i);if(!p)continue;const k=p[1].toLowerCase(),v=Math.round(parseFloat(p[2].replace(/,/g,'')));if(/^total\\b|net pay/.test(k))continue;if(bag==='in'){if(/pengembalian|kelebihan potong/.test(k))continue;if(/thr|bonus|kompensasi|hari raya/.test(k)||/thr|bonus|kompensasi/i.test(s.period))R[m].t+=v;else R[m].g+=v}else if(bag==='out'){if(/pph|pajak/.test(k))R[m].p+=v;else if(/jht|hari tua|\\bjp\\b|pensiun/.test(k)&&!/kesehatan/.test(k))R[m].i+=v}}}const rows=R.filter(r=>r.g||r.t||r.p||r.i);const csv=['Bulan;Gaji;THR/Bonus;PPh;JHT + JP Karyawan',...rows.map(r=>`${r.b};${r.g};${r.t};${r.p};${r.i}`)].join('\\n');const bl=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8'});if(typeof saveAs==='function')saveAs(bl,'slip_gaji_'+t+'.csv');else{const a=document.body.appendChild(document.createElement('a'));a.href=URL.createObjectURL(bl);a.download='slip_gaji_'+t+'.csv';a.click();a.remove()}d.textContent='Selesai! '+rows.length+' bulan diunduh.';setTimeout(()=>d.remove(),4e3)}catch(e){d.remove();alert('Gagal: '+e.message)}})()";
